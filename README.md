@@ -1,6 +1,8 @@
 # React Expense Tracker
 
-A clean, responsive personal expense tracker built with **React** and **Redux Toolkit**.
+A dark cash-management dashboard built with **React** and **Redux Toolkit** — big balance
+header, daily spend/revenue meters, ring stat cards and a green cash-flow area chart
+(custom SVG, no chart library), with amounts in **MAD**.
 Add income and expenses, organize them by category, filter and search your history,
 and see at a glance where your money goes each month. All data is stored locally in
 your browser (`localStorage`) — no account, no backend, no tracking.
@@ -15,7 +17,8 @@ your browser (`localStorage`) — no account, no backend, no tracking.
   category, date and an optional note, with form validation.
 - **Categories** — Salary, Freelance, Food, Transport, Housing, Utilities,
   Entertainment, Health, Education, Shopping and Other.
-- **Balance overview** — total balance, total income and total expenses at a glance.
+- **Cash-flow dashboard** — total balance, daily spend/revenue meters, savings-rate
+  rings and a 6-month income vs expenses area chart, all derived from your data.
 - **Monthly summary** — income, expenses, net result and transaction count for the
   current month (or any month you select in the filters).
 - **Category breakdown** — per-category totals with percentages, drawn with plain

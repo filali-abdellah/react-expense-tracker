@@ -73,7 +73,7 @@ export default function TransactionForm({ editing, onDone }) {
   }
 
   return (
-    <section className="card" aria-label={editing ? 'Edit transaction' : 'Add transaction'}>
+    <section className="card" id="add-transaction" aria-label={editing ? 'Edit transaction' : 'Add transaction'}>
       <h2>{editing ? 'Edit transaction' : 'Add transaction'}</h2>
 
       <form className="transaction-form" onSubmit={handleSubmit} noValidate>
@@ -91,7 +91,7 @@ export default function TransactionForm({ editing, onDone }) {
         </div>
 
         <div className="field">
-          <label htmlFor="tx-amount">Amount ($)</label>
+          <label htmlFor="tx-amount">Amount (MAD)</label>
           <input
             id="tx-amount"
             name="amount"

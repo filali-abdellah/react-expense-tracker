@@ -2,11 +2,13 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  cashFlowSeries,
   categoryBreakdown,
   computeTotals,
   filterTransactions,
   formatCurrency,
   monthlySummary,
+  savingsRate,
   validateTransaction,
 } from '../src/lib/format.js';
 
@@ -88,9 +90,9 @@ describe('categoryBreakdown', () => {
 });
 
 describe('formatCurrency / validateTransaction', () => {
-  it('formats USD amounts', () => {
-    assert.equal(formatCurrency(1234.5), '$1,234.50');
-    assert.equal(formatCurrency(0), '$0.00');
+  it('formats MAD amounts', () => {
+    assert.equal(formatCurrency(1234.5), 'MAD\u00a01,234.50');
+    assert.equal(formatCurrency(0), 'MAD\u00a00.00');
   });
 
   it('accepts a valid transaction and rejects bad input', () => {
@@ -105,5 +107,21 @@ describe('formatCurrency / validateTransaction', () => {
     assert.match(validateTransaction({ ...valid, title: ' ' }), /title/);
     assert.match(validateTransaction({ ...valid, amount: '-3' }), /amount/);
     assert.match(validateTransaction({ ...valid, category: 'Nope' }), /category/);
+  });
+});
+
+describe('cashFlowSeries / savingsRate', () => {
+  it('returns the last N months oldest-first with zeroes for empty months', () => {
+    const series = cashFlowSeries(sample, 3, new Date(2026, 11, 15));
+    assert.deepEqual(series.map((m) => m.month), ['2026-10', '2026-11', '2026-12']);
+    assert.deepEqual(series[0], { month: '2026-10', label: 'Oct', income: 0, expense: 0, net: 0 });
+    assert.equal(series[2].income, 2950);
+    assert.equal(series[2].expense, 150.5);
+    assert.equal(series[2].net, 2799.5);
+  });
+
+  it('computes the share of income kept', () => {
+    assert.equal(savingsRate(1000, 250), 75);
+    assert.equal(savingsRate(0, 250), 0);
   });
 });

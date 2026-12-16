@@ -40,7 +40,7 @@ export default function TransactionList({ onEdit, editingId }) {
   }
 
   return (
-    <section className="card" aria-label="Transactions">
+    <section className="card" id="transactions" aria-label="Transactions">
       <div className="card-header">
         <h2>Transactions</h2>
         <p className="list-count">

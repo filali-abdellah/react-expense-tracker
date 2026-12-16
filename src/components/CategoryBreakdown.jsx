@@ -14,7 +14,7 @@ export default function CategoryBreakdown() {
   const max = breakdown.length > 0 ? breakdown[0].total : 0;
 
   return (
-    <section className="card" aria-label="Category breakdown">
+    <section className="card" id="categories" aria-label="Category breakdown">
       <div className="card-header">
         <h2>Category breakdown</h2>
         <div className="segmented" role="group" aria-label="Breakdown type">

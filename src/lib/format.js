@@ -19,10 +19,10 @@ export const CATEGORIES = [
 
 const currencyFormatter = new Intl.NumberFormat('en-US', {
   style: 'currency',
-  currency: 'USD',
+  currency: 'MAD',
 });
 
-/** Format a number as a USD currency string, e.g. 1234.5 -> "$1,234.50". */
+/** Format a number as a MAD currency string, e.g. 1234.5 -> "MAD 1,234.50". */
 export function formatCurrency(amount) {
   const value = Number(amount) || 0;
   return currencyFormatter.format(value);
@@ -163,4 +163,33 @@ export function validateTransaction(values) {
 
 function round2(value) {
   return Math.round((value + Number.EPSILON) * 100) / 100;
+}
+
+/**
+ * Income / expenses / net for each of the last `months` calendar months
+ * (oldest first), ending with the month of `endDate`. Months with no
+ * transactions come back as zeroes so charts always have a full axis.
+ * Returns [{ month, label, income, expense, net }].
+ */
+export function cashFlowSeries(transactions, months = 6, endDate = new Date()) {
+  const series = [];
+  for (let offset = months - 1; offset >= 0; offset -= 1) {
+    const date = new Date(endDate.getFullYear(), endDate.getMonth() - offset, 1);
+    const key = currentMonthKey(date);
+    const totals = monthlySummary(transactions, key);
+    series.push({
+      month: key,
+      label: date.toLocaleDateString('en-US', { month: 'short' }),
+      income: totals.income,
+      expense: totals.expense,
+      net: totals.balance,
+    });
+  }
+  return series;
+}
+
+/** Share of income kept after expenses, as a percentage (0 when no income). */
+export function savingsRate(income, expense) {
+  if (!income || income <= 0) return 0;
+  return round2(((income - expense) / income) * 100);
 }

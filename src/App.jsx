@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import CategoryBreakdown from './components/CategoryBreakdown.jsx';
+import Cursor from './components/Cursor.jsx';
 import Summary from './components/Summary.jsx';
 import TransactionForm from './components/TransactionForm.jsx';
 import TransactionList from './components/TransactionList.jsx';
@@ -13,6 +14,27 @@ export default function App() {
   const dispatch = useDispatch();
   const [editing, setEditing] = useState(null);
   const formRef = useRef(null);
+
+  // Scroll-reveal: cards fade/slide in as they enter the viewport.
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const targets = document.querySelectorAll('.app-main .card, .app-footer');
+    targets.forEach((el, i) => el.style.setProperty('--reveal-delay', `${Math.min(i, 6) * 70}ms`));
+    targets.forEach((el) => el.classList.add('reveal-init'));
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-revealed');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08 },
+    );
+    targets.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
 
   function handleEdit(transaction) {
     setEditing(transaction);
@@ -35,17 +57,29 @@ export default function App() {
 
   return (
     <div className="app">
+      <Cursor />
       <header className="app-header">
-        <div className="container">
-          <h1>Expense Tracker</h1>
-          <p className="app-subtitle">
-            Track income and expenses, see where your money goes each month.
-            Your data stays in your browser (localStorage).
-          </p>
+        <div className="container nav-inner">
+          <a className="brand" href="#overview" aria-label="Expense Tracker home">
+            <span className="brand-mark" aria-hidden="true">◈</span> tracker
+          </a>
+          <nav className="pill-nav" aria-label="Sections">
+            <a href="#overview">Overview</a>
+            <a href="#overview" className="is-active">Cash Flow</a>
+            <a href="#categories">Categories</a>
+            <a href="#transactions">Transactions</a>
+          </nav>
+          <div className="user-chip">
+            <span className="user-avatar" aria-hidden="true">FA</span>
+            <span className="user-meta">
+              <strong>Filali Abdellah</strong>
+              <small>Full Stack Developer</small>
+            </span>
+          </div>
         </div>
       </header>
 
-      <main className="container app-main">
+      <main className="container app-main" id="overview">
         <Summary />
 
         <div className="layout-grid">
